@@ -68,17 +68,24 @@ footer{text-align:center;color:var(--dim);font-size:13px;padding:10px 0 40px}
  .grid,.steps{grid-template-columns:1fr 1fr}
 }
 @media(max-width:520px){.grid,.steps{grid-template-columns:1fr}.dl{width:100%;justify-content:center}.store{flex:1 1 150px;justify-content:center;padding:8px 10px}}
+.stats{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:0 0 6px}
+.stat{display:flex;align-items:center;gap:8px;padding:8px 18px;border-radius:99px;background:#1e175699;border:1px solid var(--line);font-size:14px;color:var(--dim)}
+.stat b{color:var(--gold2);font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.stats{gap:8px}.stat{padding:6px 12px;font-size:12.5px;gap:5px}.stat b{font-size:14px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header><div class="brand"><img src="icon.webp" alt=""><span>تم‌ساز</span></div></header>
 
+<div class="stats" id="stats" hidden><div class="stat">تعداد دانلود مستقیم: <b id="stDl">۰</b></div><div class="stat">تعداد بازدید از سایت: <b id="stVisit">۰</b></div></div>
+
+
 <div class="hero">
   <div>
     <h1>تم‌ساز<span>تم روشن یا تیره برای ایتا و روبیکا، با عکس دلخواه شما</span></h1>
     <p>پیام‌رسان را انتخاب کنید، عکس پس‌زمینه را از گالری بدهید، برای تم اسم بگذارید و فایل تم را بسازید. اگر رنگ را دوست نداشتید، «تلاش مجدد» رنگ تازه‌ای می‌سازد. بدون تبلیغ.</p>
-    <a class="dl" id="dl" href="https://github.com/parsagames/download/raw/main/app-release.apk" rel="noopener">
+    <a class="dl" data-track="dl_apk" id="dl" href="https://github.com/parsagames/download/raw/main/app-release.apk" rel="noopener">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
       دانلود برنامه
     </a>
@@ -133,7 +140,7 @@ footer{text-align:center;color:var(--dim);font-size:13px;padding:10px 0 40px}
 
 <div class="cta">
   <h2>همین حالا تم خودتان را بسازید</h2>
-  <a class="dl" href="https://github.com/parsagames/download/raw/main/app-release.apk" rel="noopener">
+  <a class="dl" data-track="dl_apk" href="https://github.com/parsagames/download/raw/main/app-release.apk" rel="noopener">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
     دانلود برنامه
   </a>
@@ -144,5 +151,30 @@ footer{text-align:center;color:var(--dim);font-size:13px;padding:10px 0 40px}
 </div>
 <footer>تم‌ساز</footer>
 </div>
+<script>
+(function(){
+  var U='https://chhsridbkvmqrkhzdszc.supabase.co',K='sb_publishable_K94m9j_FD7izcGt_GwL32Q_TaVExJK0',APP='thememaker';
+  function fa(n){return String(n).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[+d]}).replace(/\B(?=(?:[۰-۹]{3})+(?![۰-۹]))/g,'٬')}
+  function rpc(name,body,keep){return fetch(U+'/rest/v1/rpc/'+name,{method:'POST',keepalive:!!keep,headers:{'apikey':K,'Content-Type':'application/json'},body:JSON.stringify(body)})}
+  function send(ev){try{rpc('track_app_event',{p_app:APP,p_event:ev},true).catch(function(){})}catch(x){}}
+  var counted=false,evs=['pointerdown','touchstart','keydown'];
+  function once(){
+    if(counted)return;counted=true;send('visit');
+    evs.forEach(function(t){document.removeEventListener(t,once,true)});
+  }
+  evs.forEach(function(t){document.addEventListener(t,once,true)});
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('[data-track]');
+    if(a)send(a.getAttribute('data-track'));
+  },true);
+  setTimeout(function(){
+    rpc('get_app_stats',{p_app:APP}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+      document.getElementById('stDl').textContent=fa(j.dl_apk||0);
+      document.getElementById('stVisit').textContent=fa(j.visit||0);
+      document.getElementById('stats').hidden=false;
+    }).catch(function(){});
+  },800);
+})();
+</script>
 </body>
 </html>
